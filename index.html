@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f3f3f5">
 <title>Spectre</title>
+<script src="theme.js"></script>
 <link rel="stylesheet" href="katex/katex.min.css">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -19,6 +20,8 @@
 <symbol id="i-find" viewBox="0 0 20 20"><circle cx="9" cy="9" r="5"/><path d="M13 13l3.500 3.500"/></symbol>
 <symbol id="i-home" viewBox="0 0 20 20"><path d="M3.500 9L10 3.500 16.500 9v7.500h-4.500v-4.500h-4v4.500H3.500z"/></symbol>
 <symbol id="i-user" viewBox="0 0 20 20"><circle cx="10" cy="7" r="3.2"/><path d="M4 16.500c.6-3 3-4.500 6-4.500s5.400 1.500 6 4.500"/></symbol>
+<symbol id="i-moon" viewBox="0 0 20 20"><path d="M16.2 11.800A6.700 6.700 0 0 1 8.200 3.800a6.700 6.700 0 1 0 8 8z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.200"/><path d="M10 2.600v1.600M10 15.800v1.600M2.600 10h1.600M15.800 10h1.600M4.800 4.800l1.100 1.100M14.100 14.100l1.100 1.100M4.800 15.200l1.100-1.100M14.100 5.900l1.100-1.100"/></symbol>
 <symbol id="i-split" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2.500"/><path d="M10 4v12"/></symbol>
 </defs></svg>
 
@@ -26,12 +29,12 @@
   <header class="htop">
     <b class="logo">Spectre</b>
     <div class="tabs" id="tabs" role="group" aria-label="Matière"></div>
-    <div class="hright"><label class="find"><svg><use href="#i-find"/></svg><input id="hq" type="search" placeholder="Chercher un exercice" autocomplete="off" aria-label="Chercher un exercice"></label><button class="acc" hidden><svg><use href="#i-user"/></svg><span></span></button></div>
+    <div class="hright"><label class="find"><svg><use href="#i-find"/></svg><input id="hq" type="search" placeholder="Chercher un exercice" autocomplete="off" aria-label="Chercher un exercice"></label><button class="ic theme" type="button"><svg><use href="#i-moon"/></svg><svg><use href="#i-sun"/></svg></button><button class="acc" hidden><svg><use href="#i-user"/></svg><span></span></button></div>
   </header>
   <main class="hmain">
     <section class="lead">
       <h1 id="hh"></h1>
-      <p id="hp"></p>
+      <div class="hpl"><p id="hp"></p><button class="ic theme lone" type="button"><svg><use href="#i-moon"/></svg><svg><use href="#i-sun"/></svg></button></div>
       <article class="peek" id="peek">
         <p class="pw" id="pw"></p><h2 id="pt"></h2><p class="pf" id="pf"></p>
         <div class="body" id="pb"></div>
@@ -49,7 +52,7 @@
 <div class="app" id="app" hidden>
   <aside class="side" aria-label="Exercices du chapitre">
     <label class="find"><svg><use href="#i-find"/></svg><input id="q" type="search" placeholder="Chercher un exercice" autocomplete="off" aria-label="Chercher un exercice"></label>
-    <div class="about"><h2 id="chap2"></h2><p id="prog"></p><div class="track"><i id="bar"></i></div></div>
+    <div class="about"><button class="ic theme lone" type="button"><svg><use href="#i-moon"/></svg><svg><use href="#i-sun"/></svg></button><h2 id="chap2"></h2><p id="prog"></p><div class="track"><i id="bar"></i></div></div>
     <nav class="rows" id="rows"></nav>
   </aside>
   <button class="veil" id="veil" aria-label="Fermer la liste" tabindex="-1"></button>
@@ -60,6 +63,7 @@
       <button class="ic" id="back" aria-label="Accueil"><svg><use href="#i-home"/></svg></button>
       <p class="where"><span id="mat"></span><b id="chap"></b></p>
       <button class="acc small" hidden><svg><use href="#i-user"/></svg><span></span></button>
+      <button class="ic theme" type="button"><svg><use href="#i-moon"/></svg><svg><use href="#i-sun"/></svg></button>
       <button class="ic" id="print" aria-label="Imprimer"><svg><use href="#i-print"/></svg></button>
       <div class="step"><button class="ic" id="prev" aria-label="Exercice précédent"><svg><use href="#i-l"/></svg></button><span id="pos"></span><button class="ic" id="next" aria-label="Exercice suivant"><svg><use href="#i-r"/></svg></button></div>
     </header>

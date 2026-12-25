@@ -61,7 +61,7 @@ function chaps(H,m,w){
 let pt,ft;
 async function peek(x,why){
   if(!x)return;$('pol').textContent=why||'Ouvrir l’exercice';$('po').href='#'+x.id;if(shown===x)return;shown=x;
-  const q=await X.need('q'+x.bk);if(shown!==x)return;
+  const[q]=await Promise.all([X.need('q'+x.bk),X.tex()]);if(shown!==x)return;
   $('pw').textContent=X.ch(x.ch)[2];$('pt').textContent=x.name;$('pf').textContent=`Difficulté ${x.p} %, ${X.ses(x).toLowerCase()} ${x.y}, ${x.pts}\u00a0points, environ ${x.t}`;
   const b=$('pb'),d=document.createElement('div');d.innerHTML=q.s[q.e[x.id]];b.replaceChildren(...[...d.childNodes].slice(0,14));
   X.math(b);X.tables(b);b.querySelectorAll('figure[data-f]').forEach(f=>{const[w,h]=f.dataset.r.split('/');f.style.width=f.dataset.w+'%';f.style.aspectRatio=w+'/'+h});

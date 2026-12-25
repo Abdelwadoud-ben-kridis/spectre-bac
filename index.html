@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f3f3f5">
 <title>Spectre</title>
 <script src="theme.js"></script>
-<link rel="stylesheet" href="katex/katex.min.css">
+<link rel="preload" as="script" href="data/table.js">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -28,12 +28,12 @@
 <div class="home" id="home" hidden>
   <header class="htop">
     <b class="logo">Spectre</b>
-    <div class="tabs" id="tabs" role="group" aria-label="Matière"></div>
+    <div class="tabs" id="tabs" role="group" aria-label="Matière"><button aria-pressed="true">Tout</button><button>Maths</button><button>Physique</button><button>Chimie</button><button>SVT</button></div>
     <div class="hright"><label class="find"><svg><use href="#i-find"/></svg><input id="hq" type="search" placeholder="Chercher un exercice" autocomplete="off" aria-label="Chercher un exercice"></label><button class="ic theme" type="button"><svg><use href="#i-moon"/></svg><svg><use href="#i-sun"/></svg></button><button class="acc" hidden><svg><use href="#i-user"/></svg><span></span></button></div>
   </header>
   <main class="hmain">
     <section class="lead">
-      <h1 id="hh"></h1>
+      <h1 id="hh">468 exercices du bac,<br>de 2008 à 2026</h1>
       <div class="hpl"><p id="hp"></p><button class="ic theme lone" type="button"><svg><use href="#i-moon"/></svg><svg><use href="#i-sun"/></svg></button></div>
       <article class="peek" id="peek">
         <p class="pw" id="pw"></p><h2 id="pt"></h2><p class="pf" id="pf"></p>
@@ -49,6 +49,7 @@
   </main>
 </div>
 
+<script>if(location.hash.length<2)document.getElementById('home').hidden=false</script>
 <div class="app" id="app" hidden>
   <aside class="side" aria-label="Exercices du chapitre">
     <label class="find"><svg><use href="#i-find"/></svg><input id="q" type="search" placeholder="Chercher un exercice" autocomplete="off" aria-label="Chercher un exercice"></label>
@@ -92,7 +93,6 @@
     </div>
   </div>
 </div>
-<script src="katex/katex.min.js"></script>
 <script src="niveaux.js"></script>
 <script src="home.js"></script>
 <script src="app.js"></script>

@@ -2,6 +2,8 @@
 const DATA='data/',D={},wait={};
 window.SP={put:(k,v)=>{D[k]=v}};
 const need=k=>D[k]?Promise.resolve(D[k]):wait[k]=wait[k]||new Promise((ok,no)=>{const s=document.createElement('script');s.src=DATA+k+'.js';s.onload=()=>ok(D[k]);s.onerror=no;document.head.append(s)});
+// KaTeX n'est chargé qu'à la première formule : l'accueil s'affiche sans l'attendre
+let tx;const tex=()=>tx||(tx=Promise.all([['link','href','katex.min.css'],['script','src','katex.min.js']].map(([t,a,f])=>new Promise((ok,no)=>{const e=document.createElement(t);if(t==='link')e.rel='stylesheet';e[a]='katex/'+f;e.onload=ok;e.onerror=()=>{tx=null;e.remove();no(Error(f))};t==='link'?document.querySelector('link[href="style.css"]').before(e):document.head.append(e)}))));
 const $=id=>document.getElementById(id),B=document.body,still=matchMedia('(prefers-reduced-motion:reduce)');
 const MAT={maths:'Mathématiques',physique:'Physique',chimie:'Chimie',svt:'SVT'};
 const SRC={off:'Officiel',red:'Rédigé pour le livre',teach:'Proposé par un professeur'};
@@ -82,7 +84,7 @@ function marks(){
 }
 async function show(id){
   const x=BY[id];if(!x)return;const from=$('app').hidden;cur=x;try{localStorage.setItem('dossier.last',id)}catch(e){}list=EX.filter(e=>e.ch===x.ch).sort((a,b)=>b.y-a.y||a.s-b.s||a.id.localeCompare(b.id));
-  const T=D.table,ch=CH[x.ch],[q,c]=await Promise.all([need('q'+x.bk),need('c'+x.bk)]);if(cur!==x)return;
+  const T=D.table,ch=CH[x.ch],[q,c]=await Promise.all([need('q'+x.bk),need('c'+x.bk),tex()]);if(cur!==x)return;
   document.title=`${x.name}, ${x.y}`;$('home').hidden=true;$('app').hidden=false;B.classList.remove('menu');toggle(false);
   $('mat').textContent=MAT[ch[1]];$('chap').textContent=$('chap2').textContent=ch[2];$('title').textContent=x.name;
   $('facts').innerHTML=[`${ses(x)} ${x.y}`,x.pts+' points',`<span title="Le temps à l’examen : 3 h pour 20 points, soit 9 min par point">Environ ${x.t}</span>`,`<span title="Estimation : plus difficile que ${x.p} % des exercices de la même matière">Difficulté ${x.p} %</span>`,`${T.books[x.bk][0]}, page ${x.pe}`].map(t=>`<li>${t}</li>`).join('');
@@ -117,6 +119,6 @@ const route=()=>{const h=location.hash.slice(1),go=()=>BY[h]?show(h):HOME.open()
   document.documentElement.classList.add('vt');document.startViewTransition(go).finished.finally(()=>document.documentElement.classList.remove('vt'))};
 $('back').onclick=()=>{location.hash=''};
 addEventListener('hashchange',route);
-window.DOSSIER={show,toggle,openAt,all:()=>EX,by:id=>BY[id],ch:c=>CH[c],need,math,figs,tables,store,icon,esc,ses,flat,row,still,EASE,MAT};
+window.DOSSIER={show,toggle,openAt,all:()=>EX,by:id=>BY[id],ch:c=>CH[c],need,tex,math,figs,tables,store,icon,esc,ses,flat,row,still,EASE,MAT};
 need('table').then(T=>{build(T);HOME.init(T);const h=location.hash.slice(1);BY[h]?show(h):HOME.open()});
 })();

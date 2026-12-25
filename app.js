@@ -16,7 +16,7 @@ function build(T){
   T.chap.forEach(c=>CH[c[0]]=c);
   const g={};T.q.forEach(q=>(g[q[0]]=g[q[0]]||[]).push(q));
   EX=Object.keys(g).map(id=>{const e=T.ex[id],n={};g[id].forEach(q=>{const c=q[2].split('.')[0];n[c]=(n[c]||0)+1});
-    const x={id,y:e[0],s:e[1],pts:e[2],st:e[3],pe:e[4],bk:e[6],name:e[7].replace(/\s*·\s*/g,', ').replace(/ ([:;?!\/])/g,'\u00a0$1'),ch:Object.keys(n).sort((a,b)=>n[b]-n[a])[0],qs:g[id].map(q=>q[1])};
+    const x={id,y:e[0],s:e[1],pts:e[2],st:e[3],pe:e[4],bk:e[6],name:e[7].replace(/\s*·\s*/g,', ').replace(/ ([:;?!\/])/g,'\u00a0$1'),ch:Object.keys(n).sort((a,b)=>n[b]-n[a])[0],qs:g[id].map(q=>q[1]),p:Math.min(99,Math.max(1,Math.round(NIVEAU[id])))};
     x.find=flat([x.name,x.y,ses(x),CH[x.ch][2],MAT[CH[x.ch][1]]].join(' '));return BY[id]=x});
 }
 
@@ -67,7 +67,7 @@ function focusQ(q){
   const s=$('cscroll');s.scrollTo({top:s.scrollTop+hit[0].getBoundingClientRect().top-s.getBoundingClientRect().top-$('chead').offsetHeight-16,behavior:still.matches?'auto':'smooth'});
 }
 function openAt(q){toggle(true);focusQ(q)}
-function row(x,m,far){return`<button class="row" data-e="${x.id}" ${x===cur?'aria-current="page"':''}><span class="y">${x.y}</span><span class="t"><b>${esc(x.name)}</b><small>${far?CH[x.ch][2]+', ':''}${far?ses(x).toLowerCase():ses(x)}</small></span><span class="st ${m[x.id]||''}">${m[x.id]?icon(m[x.id]):''}</span></button>`}
+function row(x,m,far){return`<button class="row" data-e="${x.id}" ${x===cur?'aria-current="page"':''}><span class="y">${x.y}</span><span class="t"><b>${esc(x.name)}</b><small>${far?CH[x.ch][2]+', ':''}${far?ses(x).toLowerCase():ses(x)}, difficulté ${x.p} %</small></span><span class="st ${m[x.id]||''}">${m[x.id]?icon(m[x.id]):''}</span></button>`}
 function side(){
   const m=store.get(),w=flat($('q').value.trim()).split(/\s+/).filter(Boolean),L=w.length?EX.filter(x=>w.every(k=>x.find.includes(k))).sort((a,b)=>b.y-a.y):list;
   $('rows').innerHTML=L.slice(0,60).map(x=>row(x,m,w.length>0)).join('')||'<p class="none">Aucun exercice trouvé.</p>';
@@ -82,7 +82,7 @@ async function show(id){
   const T=D.table,ch=CH[x.ch],[q,c]=await Promise.all([need('q'+x.bk),need('c'+x.bk)]);if(cur!==x)return;
   document.title=`${x.name}, ${x.y}`;$('home').hidden=true;$('app').hidden=false;B.classList.remove('menu');toggle(false);
   $('mat').textContent=MAT[ch[1]];$('chap').textContent=$('chap2').textContent=ch[2];$('title').textContent=x.name;
-  $('facts').innerHTML=[`${ses(x)} ${x.y}`,x.pts+' points',`${T.books[x.bk][0]}, page ${x.pe}`].map(t=>`<li>${t}</li>`).join('');
+  $('facts').innerHTML=[`${ses(x)} ${x.y}`,x.pts+' points',`<span title="Estimation : plus difficile que ${x.p} % des exercices de la même matière">Difficulté ${x.p} %</span>`,`${T.books[x.bk][0]}, page ${x.pe}`].map(t=>`<li>${t}</li>`).join('');
   $('src').textContent=SRC[x.st]||'';
   const E=$('ebody'),C=$('cbody'),ce=c[id],qs=x.qs.filter(n=>ce[1][n]);
   E.innerHTML=q.s[q.e[id]];C.innerHTML=Object.entries(ce[0]).map(([i,h])=>`<div class="part" data-i="${i}">${h}</div>`).join('');

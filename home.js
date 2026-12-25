@@ -19,22 +19,25 @@ function init(T){
     if(c.sub!==s){s=c.sub;const h=document.createElement('p');h.className='gs';h.innerHTML=`<b>${X.MAT[s]}</b>`;g.append(h);labs.push({el:h,sub:s,head:true})}
     const b=document.createElement('button');b.className='gl';b.dataset.c=c.id;b.textContent=c.name;g.append(b);labs.push({el:b,sub:c.sub,c});
   });
-  EX.forEach(x=>{const b=document.createElement('button');b.className='tile';b.dataset.e=x.id;b.tabIndex=-1;b.setAttribute('aria-label',`${X.ch(x.ch)[2]}, ${x.y}, ${X.ses(x)} : ${x.name}`);b.innerHTML='<i></i>';g.append(b);tiles[x.id]={el:b,x}});
+  EX.forEach(x=>{const b=document.createElement('button');b.className='tile';b.dataset.e=x.id;b.tabIndex=-1;b.setAttribute('aria-label',`${X.ch(x.ch)[2]}, ${x.y}, ${X.ses(x)}, difficulté ${x.p} % : ${x.name}`);b.innerHTML=`<i>${x.p}</i>`;g.append(b);tiles[x.id]={el:b,x}});
   bind();
 }
 
 // place chaque case ; un filtre par matière donne plus de hauteur aux lignes qui restent
+// un chapitre qui a plus de deux exercices la même année prend une ligne plus haute, avec les cases sur deux rangs
+const tall=l=>l.c&&(l.t??=Object.values(l.c.L.reduce((n,x)=>(n[x.y]=(n[x.y]||0)+1,n),{})).some(n=>n>2)?1.75:1)||1;
 function layout(){
   if(!wideMap())return;const g=$('grid'),W=g.clientWidth,H=g.clientHeight,big=innerWidth>=2000,LW=big?270:innerWidth<=1300?204:216,top=big?38:30;
-  const V=labs.filter(l=>!sub||l.sub===sub),nh=V.filter(l=>l.head).length,rh=Math.min(big?74:60,(H-top)/(V.length+nh*.3)),cw=(W-LW)/YEARS.length,row={};let y=top;
+  const V=labs.filter(l=>!sub||l.sub===sub),nh=V.filter(l=>l.head).length,rh=Math.min(big?74:60,(H-top)/(V.reduce((n,l)=>n+tall(l),0)+nh*.3)),cw=(W-LW)/YEARS.length,row={},hs={};let y=top;
   yl.forEach((e,i)=>{e.style.transform=`translate(${LW+i*cw}px,0)`;e.style.width=cw+'px';e.style.height=top+'px'});
   labs.forEach(l=>{const on=!sub||l.sub===sub;l.el.classList.toggle('off',!on);l.el.inert=!on;if(!on)return;if(l.head)y+=rh*.3;
-    l.el.style.transform=`translateY(${y}px)`;l.el.style.height=rh+'px';l.el.style.width=LW+'px';if(l.c)row[l.c.id]=y;y+=rh});
+    l.el.style.transform=`translateY(${y}px)`;const lh=rh*tall(l);l.el.style.height=lh+'px';l.el.style.width=LW+'px';if(l.c)row[l.c.id]=y,hs[l.c.id]=lh;y+=lh});
   const pad=Math.max(2,rh*.13),gap=big?3:2,cell={};
   EX.forEach(x=>(cell[x.ch+x.y]=cell[x.ch+x.y]||[]).push(x));
-  Object.values(cell).forEach(L=>{const n=L.length,w=(cw-gap*2-gap*(n-1))/n;L.forEach((x,k)=>{const t=tiles[x.id],r=row[x.ch],on=r!=null;t.el.classList.toggle('off',!on);if(!on)return;
-    t.px=LW+YEARS.indexOf(x.y)*cw+gap+k*(w+gap);t.py=r+pad;t.w=w;t.h=rh-pad*2;t.el.style.transform=`translate(${t.px}px,${t.py}px)`;t.el.style.width=w+'px';t.el.style.height=t.h+'px'})});
-  geo={LW,cw,top,rh,row,end:y};hover(hot,true);
+  Object.values(cell).forEach(L=>{const n=L.length,k2=n>2?2:n,w=(cw-gap*2-gap*(k2-1))/k2;L.forEach((x,k)=>{const t=tiles[x.id],r=row[x.ch],on=r!=null;t.el.classList.toggle('off',!on);if(!on)return;
+    const R=Math.ceil(n/2),rs=n>2?R:1;t.h=(hs[x.ch]-pad*2-(rs-1)*gap)/rs;t.px=LW+YEARS.indexOf(x.y)*cw+gap+(k%k2)*(w+gap);t.py=r+pad+(k/k2|0)*(t.h+gap);t.w=w;
+    const fs=Math.min(big?15:12.5,(w-1)/1.22,t.h*.74),i=t.el.firstChild;i.style.fontSize=fs.toFixed(1)+'px';i.textContent=x.p+(w>=fs*2.75?' %':'');t.el.style.transform=`translate(${t.px}px,${t.py}px)`;t.el.style.width=w+'px';t.el.style.height=t.h+'px'})});
+  geo={LW,cw,top,rh,row,hs,end:y};hover(hot,true);
 }
 let geo;
 
@@ -43,7 +46,7 @@ function paint(){
   const H=EX.filter(hit),all=!w.length&&!key;let ok=0,re=0;
   EX.forEach(x=>{const t=tiles[x.id].el,s=m[x.id];if(s==='ok')ok++;if(s==='re')re++;t.className='tile'+(x.s?' ctl':'')+(s?' '+s:'')+(hit(x)||all?'':' dim')+(sub&&X.ch(x.ch)[1]!==sub?' off':'')+(x===hot?' hot':'')});
   $('hp').textContent=w.length||key||sub?plural(H.length,'exercice','exercices')+(w.length?(H.length>1?' trouvés':' trouvé'):''):ok||re?`${plural(ok,'réussi','réussis')}, ${re} à refaire`:'Tous complets, avec leur corrigé.';
-  $('keys').innerHTML=[['p','Principale','',''],['c','Contrôle','ctl',''],['ok','Réussi','ok',ok],['re','À refaire','re',re]].map(([k,n,c,v])=>`<button data-k="${k}" aria-pressed="${key===k}"><i class="${c}"></i>${n}${v===''?'':`<span>${v}</span>`}</button>`).join('');
+  $('keys').innerHTML=[['p','Principale','',''],['c','Contrôle','ctl',''],['ok','Réussi','ok',ok],['re','À refaire','re',re]].map(([k,n,c,v])=>`<button data-k="${k}" aria-pressed="${key===k}"><i class="${c}"></i>${n}${v===''?'':`<span>${v}</span>`}</button>`).join('')+'<span class="note">Dans chaque case : la difficulté en %</span>';
   if(!wideMap())chaps(H,m,w);
   return H;
 }
@@ -59,7 +62,7 @@ let pt,ft;
 async function peek(x,why){
   if(!x)return;$('pol').textContent=why||'Ouvrir l’exercice';$('po').href='#'+x.id;if(shown===x)return;shown=x;
   const q=await X.need('q'+x.bk);if(shown!==x)return;
-  $('pw').textContent=X.ch(x.ch)[2];$('pt').textContent=x.name;$('pf').textContent=`${X.ses(x)} ${x.y}, ${x.pts} points`;
+  $('pw').textContent=X.ch(x.ch)[2];$('pt').textContent=x.name;$('pf').textContent=`Difficulté ${x.p} %, ${X.ses(x).toLowerCase()} ${x.y}, ${x.pts}\u00a0points`;
   const b=$('pb'),d=document.createElement('div');d.innerHTML=q.s[q.e[x.id]];b.replaceChildren(...[...d.childNodes].slice(0,14));
   X.math(b);X.tables(b);b.querySelectorAll('figure[data-f]').forEach(f=>{const[w,h]=f.dataset.r.split('/');f.style.width=f.dataset.w+'%';f.style.aspectRatio=w+'/'+h});
   clearTimeout(ft);ft=setTimeout(()=>{if(shown===x)X.figs(b)},220);
@@ -73,7 +76,7 @@ function hover(x,quiet){
   near.forEach(t=>t.el.firstChild.style.transform='');near=[];labs.forEach(l=>l.el.classList.toggle('on',!!x&&l.c?.id===x.ch));yl.forEach((e,i)=>e.classList.toggle('on',!!x&&YEARS[i]===x.y));
   const on=!!x&&geo&&geo.row[x.ch]!=null;band.classList.toggle('on',on);colb.classList.toggle('on',on);if(!on)return;
   const t=tiles[x.id];t.el.classList.add('hot');
-  band.style.transform=`translateY(${geo.row[x.ch]}px)`;band.style.height=geo.rh+'px';colb.style.transform=`translateX(${geo.LW+YEARS.indexOf(x.y)*geo.cw}px)`;colb.style.width=geo.cw+'px';colb.style.height=geo.end+'px';
+  band.style.transform=`translateY(${geo.row[x.ch]}px)`;band.style.height=geo.hs[x.ch]+'px';colb.style.transform=`translateX(${geo.LW+YEARS.indexOf(x.y)*geo.cw}px)`;colb.style.width=geo.cw+'px';colb.style.height=geo.end+'px';
   if(X.still.matches)return;const cx=t.px+t.w/2,cy=t.py+t.h/2,R=Math.max(90,geo.rh*3.2);
   for(const id in tiles){const o=tiles[id];if(o===t||o.el.classList.contains('off'))continue;const dx=o.px+o.w/2-cx,dy=o.py+o.h/2-cy,d=Math.hypot(dx,dy);if(d<R){const k=(1-d/R)**2;o.el.firstChild.style.transform=`translate(${(dx/(d||1)*k*7).toFixed(1)}px,${(dy/(d||1)*k*7).toFixed(1)}px) scale(${(1-k*.14).toFixed(3)})`;near.push(o)}}
   if(!quiet){clearTimeout(pt);pt=setTimeout(()=>peek(x),70)}

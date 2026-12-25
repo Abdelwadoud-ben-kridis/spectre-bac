@@ -7,5 +7,6 @@ Pour l'ouvrir : télécharger le dossier, puis double-cliquer sur `index.html`. 
 - `index.html`, `style.css` : la page
 - `home.js` : l'accueil (carte des exercices)
 - `app.js` : la page exercice
+- `niveaux.js` : difficulté estimée de chaque exercice, en % (rang dans la matière, pas une donnée officielle)
 - `data/` : énoncés, corrigés, figures
 - `katex/`, `fonts/` : formules et polices

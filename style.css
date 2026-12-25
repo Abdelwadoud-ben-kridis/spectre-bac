@@ -174,6 +174,26 @@ k.wide{display:block;overflow-x:auto;overflow-y:hidden;padding:.2em 0;scrollbar-
 .htop{flex:none;height:64px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 24px}
 .logo{font-size:19px;font-weight:650;letter-spacing:-.035em}
 .htop .find{margin:0;width:min(300px,100%);justify-self:end}
+.hright .find{min-width:0}
+.hright{justify-self:end;display:flex;align-items:center;gap:10px;min-width:0;width:100%;justify-content:flex-end}
+.acc{flex:none;height:36px;display:flex;align-items:center;gap:7px;padding:0 13px 0 9px;border-radius:8px;background:var(--ink);color:#fff;font-weight:500;white-space:nowrap;position:relative;transition:background .15s}
+.acc.in{width:36px;padding:0;justify-content:center;border-radius:50%;background:var(--blue)}.acc.in svg{display:none}
+.acc.small:not(.in){width:36px;padding:0;justify-content:center;background:none;color:inherit}.acc.small:not(.in) span{display:none}
+.acc.err::after{content:"";position:absolute;right:-1px;top:-1px;width:11px;height:11px;border-radius:50%;background:#f0a04b;border:2px solid var(--bg)}
+.compte{margin:auto;width:min(400px,calc(100vw - 32px));border:0;border-radius:16px;padding:30px 30px 24px;color:var(--ink);background:#fff;box-shadow:0 24px 70px -12px rgb(24 24 27/.35);font-size:15px}
+.compte::backdrop{background:rgb(24 24 27/.38)}
+.compte[open]{animation:cin .28s var(--ease)}@keyframes cin{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.compte h2{font-size:24px;font-weight:600;letter-spacing:-.032em;line-height:1.15}.cx{position:absolute;right:14px;top:14px}
+.csub{color:var(--soft);margin:6px 0 20px;overflow-wrap:anywhere}
+.compte label{display:block;font-weight:500;font-size:14px;margin-top:14px}
+.compte input{display:block;width:100%;height:46px;margin-top:6px;padding:0 13px;border-radius:9px;border:1px solid #cfcfd6;font-size:16px;font-weight:400}
+.compte input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.csmall{color:var(--soft);font-size:13.5px;margin-top:12px}.cnote{color:#b42318;margin-top:12px}.cnote:empty{display:none}.cnote.good{color:var(--ok)}
+.cgo{width:100%;height:46px;margin-top:18px;border-radius:9px;background:var(--blue);color:#fff;font-weight:500}.cgo.plain{background:#ededf0;color:var(--ink)}.cgo.red{background:#c2281d}
+.compte :disabled{opacity:.55;cursor:default}
+.calt{display:flex;justify-content:space-between;margin-top:14px}.calt button{color:#1b35b8;font-size:14px;padding:6px 0}
+.compte dl{display:flex;gap:10px}.compte dl div{flex:1;background:var(--bg);border-radius:10px;padding:12px 14px}.compte dt{color:var(--soft);font-size:13.5px}.compte dd{font-size:26px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.cstate{color:var(--soft);margin-top:14px;font-size:14px}.cstate.bad{color:var(--re)}
 .tabs{display:flex;gap:2px;padding:3px;border-radius:10px;background:#e8e8ec}
 .tabs button{height:32px;padding:0 15px;border-radius:7px;font-weight:500;color:#50505a;transition:background .18s,color .18s,box-shadow .18s}
 .tabs [aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgb(24 24 27/.12)}
@@ -227,7 +247,7 @@ k.wide{display:block;overflow-x:auto;overflow-y:hidden;padding:.2em 0;scrollbar-
 @media (max-width:900px){
   .home{overflow:auto;display:block}
   .htop{height:auto;padding:14px 20px 0;grid-template-columns:auto 1fr;gap:14px}
-  .htop .find{width:100%;height:42px}.logo{font-size:20px}
+  .htop .find{flex:1 1 0;width:auto;height:42px}.htop .acc{height:42px}.htop .acc:not(.in){width:42px;padding:0;justify-content:center}.htop .acc:not(.in) span{display:none}.acc.in{width:42px;height:42px}.acc.small,.acc.small.in{width:34px;height:34px}.logo{font-size:20px}
   .tabs{grid-column:1/-1;order:3}.tabs button{flex:1;height:38px;padding:0}
   .hmain{display:block;padding:0 20px calc(40px + env(safe-area-inset-bottom))}
   .lead{padding-top:28px}.lead h1{font-size:clamp(28px,8.4vw,40px)}.lead h1,.lead>p{padding-left:0}.lead>p{margin:10px 0 20px}
@@ -254,6 +274,7 @@ k.wide{display:block;overflow-x:auto;overflow-y:hidden;padding:.2em 0;scrollbar-
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.24s}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{
+  .compte{display:none}
   .home{display:none!important}
   html,body{background:#fff;overflow:visible}.side,.top,.dock,.chead,.veil{display:none!important}
   .app,.main,.desk,.pane{display:block;height:auto;overflow:visible;padding:0!important}

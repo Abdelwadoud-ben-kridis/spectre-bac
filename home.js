@@ -116,5 +116,5 @@ async function show(){
   played=true;B.dataset.ready='home';
   if(wideMap()&&!l)setTimeout(()=>Object.keys({CX:1,AN:1,ES:1,PS:1,EL:1,MO:1,AT:1,CE:1,AB:1,PA:1,RE:1,GE:1,IM:1,NR:1,QS:1,QM:1}).reduce((p,k)=>p.then(()=>X.need('q'+k)),Promise.resolve()),1500);
 }
-return{init,open:show};
+return{init,open:show,refresh:()=>{paint();if(!words().length&&!hot)rest()}};
 })();

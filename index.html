@@ -18,6 +18,7 @@
 <symbol id="i-side" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2.500"/><path d="M8 4v12"/></symbol>
 <symbol id="i-find" viewBox="0 0 20 20"><circle cx="9" cy="9" r="5"/><path d="M13 13l3.500 3.500"/></symbol>
 <symbol id="i-home" viewBox="0 0 20 20"><path d="M3.500 9L10 3.500 16.500 9v7.500h-4.500v-4.500h-4v4.500H3.500z"/></symbol>
+<symbol id="i-user" viewBox="0 0 20 20"><circle cx="10" cy="7" r="3.2"/><path d="M4 16.500c.6-3 3-4.500 6-4.500s5.400 1.500 6 4.500"/></symbol>
 <symbol id="i-split" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2.500"/><path d="M10 4v12"/></symbol>
 </defs></svg>
 
@@ -25,7 +26,7 @@
   <header class="htop">
     <b class="logo">Spectre</b>
     <div class="tabs" id="tabs" role="group" aria-label="Matière"></div>
-    <label class="find"><svg><use href="#i-find"/></svg><input id="hq" type="search" placeholder="Chercher un exercice" autocomplete="off" aria-label="Chercher un exercice"></label>
+    <div class="hright"><label class="find"><svg><use href="#i-find"/></svg><input id="hq" type="search" placeholder="Chercher un exercice" autocomplete="off" aria-label="Chercher un exercice"></label><button class="acc" hidden><svg><use href="#i-user"/></svg><span></span></button></div>
   </header>
   <main class="hmain">
     <section class="lead">
@@ -58,6 +59,7 @@
       <button class="ic" id="menu" aria-label="Liste des exercices"><svg><use href="#i-side"/></svg></button>
       <button class="ic" id="back" aria-label="Accueil"><svg><use href="#i-home"/></svg></button>
       <p class="where"><span id="mat"></span><b id="chap"></b></p>
+      <button class="acc small" hidden><svg><use href="#i-user"/></svg><span></span></button>
       <button class="ic" id="print" aria-label="Imprimer"><svg><use href="#i-print"/></svg></button>
       <div class="step"><button class="ic" id="prev" aria-label="Exercice précédent"><svg><use href="#i-l"/></svg></button><span id="pos"></span><button class="ic" id="next" aria-label="Exercice suivant"><svg><use href="#i-r"/></svg></button></div>
     </header>
@@ -90,5 +92,7 @@
 <script src="niveaux.js"></script>
 <script src="home.js"></script>
 <script src="app.js"></script>
+<script src="config.js"></script>
+<script src="compte.js"></script>
 </body>
 </html>

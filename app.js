@@ -100,7 +100,8 @@ $('see').onclick=()=>toggle();$('menu').onclick=menu;$('veil').onclick=()=>B.cla
 $('chips').onclick=e=>{const b=e.target.closest('[data-q]');if(b)focusQ(b.dataset.q)};
 $('ebody').onclick=e=>{const n=e.target.closest('.go');if(n)openAt(n.dataset.q)};
 $('ebody').onkeydown=e=>{const n=e.target.closest('.go');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openAt(n.dataset.q)}};
-document.querySelector('.marks').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=store.get();if(m[cur.id]===b.dataset.m)delete m[cur.id];else m[cur.id]=b.dataset.m;store.set(m);marks()};
+document.querySelector('.marks').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=store.get();if(m[cur.id]===b.dataset.m)delete m[cur.id];else m[cur.id]=b.dataset.m;store.set(m);marks();dispatchEvent(new Event('dossier:mark'))};
+addEventListener('dossier:sync',()=>{if(!$('app').hidden&&cur)marks();else if(!$('home').hidden)HOME.refresh()});
 $('rows').onclick=e=>{const b=e.target.closest('[data-e]');if(b){location.hash=b.dataset.e;B.classList.remove('menu')}};
 $('q').oninput=side;
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('print').onclick=()=>print();

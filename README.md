@@ -8,7 +8,7 @@ Pour l'ouvrir : télécharger le dossier, puis double-cliquer sur `index.html`. 
 - `home.js` : l'accueil (carte des exercices)
 - `app.js` : la page exercice
 - `niveaux.js` : difficulté estimée de chaque exercice, en % (rang dans la matière, pas une donnée officielle)
-- `compte.js`, `config.js` : comptes facultatifs (Firebase), pour retrouver sa progression sur tous ses appareils
+- `compte.js`, `config.js` : comptes facultatifs (Firebase, Google ou e-mail), pour retrouver sa progression sur tous ses appareils
 - `comptes/firestore.rules` : règles d'accès, chacun ne voit que sa progression
 - `data/` : énoncés, corrigés, figures
 - `katex/`, `fonts/` : formules et polices

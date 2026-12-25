@@ -185,6 +185,8 @@ k.wide{display:block;overflow-x:auto;overflow-y:hidden;padding:.2em 0;scrollbar-
 .compte[open]{animation:cin .28s var(--ease)}@keyframes cin{from{opacity:0;transform:translateY(14px) scale(.98)}}
 .compte h2{font-size:24px;font-weight:600;letter-spacing:-.032em;line-height:1.15}.cx{position:absolute;right:14px;top:14px}
 .csub{color:var(--soft);margin:6px 0 20px;overflow-wrap:anywhere}
+.cgoo{width:100%;height:46px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:9px;border:1px solid #cfcfd6;background:#fff;font-weight:500;transition:background .15s}.cgoo:hover{background:var(--bg)}.cgoo svg{width:19px;height:19px;fill:none;stroke:none}
+.cgoo+.csmall{margin-top:8px;text-align:center}.cor{display:flex;align-items:center;gap:12px;margin-top:16px;color:var(--soft);font-size:13.5px}.cor::before,.cor::after{content:"";flex:1;height:1px;background:#e2e2e7}
 .compte label{display:block;font-weight:500;font-size:14px;margin-top:14px}
 .compte input{display:block;width:100%;height:46px;margin-top:6px;padding:0 13px;border-radius:9px;border:1px solid #cfcfd6;font-size:16px;font-weight:400}
 .compte input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}

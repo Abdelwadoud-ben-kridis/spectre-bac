@@ -1,4 +1,5 @@
-// Comptes : e-mail + mot de passe (Firebase Auth), progression dans Firestore, sans bibliothèque.
+// Comptes : Google ou e-mail + mot de passe (Firebase Auth), progression dans Firestore.
+// La bibliothèque Firebase n'est chargée que pour la fenêtre Google, à l'ouverture du formulaire.
 // Chaque résultat porte sa date : entre deux appareils, le plus récent gagne, exercice par exercice.
 (()=>{
 const C=window.COMPTES;if(!C)return;
@@ -7,7 +8,7 @@ const raw=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?l
 const AUTH='https://identitytoolkit.googleapis.com/v1/accounts:',DOC=u=>`https://firestore.googleapis.com/v1/projects/${C.projectId}/databases/(default)/documents/progress/${u}`;
 let U=ls('dossier.user'),tok=null,exp=0,state='',mode='in',running=null,again=false,timer;
 
-const MSG={EMAIL_EXISTS:'Un compte existe déjà avec cet e-mail. Connecte-toi.',INVALID_LOGIN_CREDENTIALS:'E-mail ou mot de passe incorrect.',INVALID_PASSWORD:'E-mail ou mot de passe incorrect.',EMAIL_NOT_FOUND:'E-mail ou mot de passe incorrect.',INVALID_EMAIL:'Cet e-mail n’est pas valide.',WEAK_PASSWORD:'Choisis un mot de passe d’au moins 8 caractères.',TOO_MANY_ATTEMPTS_TRY_LATER:'Trop d’essais. Réessaie dans quelques minutes.',USER_DISABLED:'Ce compte est désactivé.',CREDENTIAL_TOO_OLD_LOGIN_AGAIN:'Par sécurité, déconnecte-toi, reconnecte-toi, puis recommence.',net:'Pas de connexion internet. Réessaie.'};
+const MSG={EMAIL_EXISTS:'Un compte existe déjà avec cet e-mail. Connecte-toi.',INVALID_LOGIN_CREDENTIALS:'E-mail ou mot de passe incorrect.',INVALID_PASSWORD:'E-mail ou mot de passe incorrect.',EMAIL_NOT_FOUND:'E-mail ou mot de passe incorrect.',INVALID_EMAIL:'Cet e-mail n’est pas valide.',WEAK_PASSWORD:'Choisis un mot de passe d’au moins 8 caractères.',TOO_MANY_ATTEMPTS_TRY_LATER:'Trop d’essais. Réessaie dans quelques minutes.',USER_DISABLED:'Ce compte est désactivé.',CREDENTIAL_TOO_OLD_LOGIN_AGAIN:'Par sécurité, déconnecte-toi, reconnecte-toi, puis recommence.','auth/popup-blocked':'Ton navigateur a bloqué la fenêtre Google. Autorise-la, puis réessaie.','auth/network-request-failed':'Pas de connexion internet. Réessaie.','auth/user-disabled':'Ce compte est désactivé.',app:'Google ne marche pas dans cette application. Ouvre le site dans Chrome ou Safari, ou utilise ton e-mail.',net:'Pas de connexion internet. Réessaie.'};
 const say=e=>MSG[e.code]||'Un problème est survenu. Réessaie.';
 async function call(url,o={}){
   let r;try{r=await fetch(url,{cache:'no-store',...o})}catch(e){throw{code:'net'}}
@@ -53,10 +54,19 @@ function sync(){
 }
 const soon=()=>{clearTimeout(timer);timer=setTimeout(sync,900)};
 
-async function enter(email,pw){
-  const j=await post(mode==='up'?'signUp':'signInWithPassword',{email,password:pw,returnSecureToken:true});
+const enter=async(email,pw)=>open(await post(mode==='up'?'signUp':'signInWithPassword',{email,password:pw,returnSecureToken:true}));
+async function open(j){
   const own=raw('dossier.owner');if(own&&own!==j.localId)wipe();raw('dossier.owner',j.localId);
   U={uid:j.localId,email:j.email,rt:j.refreshToken};tok=j.idToken;exp=Date.now()+(j.expiresIn-120)*1000;ls('dossier.user',U);await sync();
+}
+// Google : seulement sur le site en ligne (une page ouverte par double-clic n'a pas d'adresse à autoriser)
+const G=!!C.authDomain&&/^http/.test(location.protocol),SDK='https://www.gstatic.com/firebasejs/13.5.1/firebase-';let lib=null;
+const google=()=>lib||(lib=Promise.all([import(SDK+'app.js'),import(SDK+'auth.js')]).then(([a,m])=>({m,auth:m.initializeAuth(a.initializeApp(C),{persistence:m.inMemoryPersistence,popupRedirectResolver:m.browserPopupRedirectResolver})})).catch(()=>{lib=null;throw{code:'net'}}));
+async function withGoogle(){
+  if(/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Snapchat/i.test(navigator.userAgent))throw{code:'app'};
+  const{m,auth}=await google(),p=new m.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});auth.languageCode='fr';
+  const u=(await m.signInWithPopup(auth,p)).user;
+  await open({localId:u.uid,email:u.email,refreshToken:u.refreshToken,idToken:await u.getIdToken(),expiresIn:3000});m.signOut(auth).catch(()=>0);
 }
 function leave(){U=null;tok=null;state='';clearTimeout(timer);ls('dossier.user',null);wipe();mode='in';draw()}
 
@@ -67,11 +77,13 @@ const X='<button class="ic cx" type="button" aria-label="Fermer"><svg viewBox="0
 function form(keep=''){
   const up=mode==='up',lost=mode==='lost';
   D.innerHTML=`${X}<form><h2 id="ct">${up?'Créer un compte':lost?'Mot de passe oublié':'Se connecter'}</h2><p class="csub">${lost?'Tu recevras un lien pour en choisir un nouveau.':'Retrouve ta progression sur tous tes appareils.'}</p>
+  ${G&&!lost?`<button class="cgoo" type="button" data-do="google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuer avec Google</button><p class="csmall">Google nous donne ton e-mail, ton nom et ta photo.</p><p class="cor">ou</p>`:''}
   <label>E-mail<input name="email" type="email" autocomplete="email" required></label>
   ${lost?'':`<label>Mot de passe<input name="pw" type="password" autocomplete="${up?'new-password':'current-password'}" ${up?'minlength="8" ':''}required></label>`}
-  ${up?'<p class="csmall">8 caractères au moins. Nous gardons ton e-mail et ta progression, rien d’autre.</p>':''}<p class="cnote" role="alert"></p>
+  ${up?'<p class="csmall">8 caractères au moins. Avec un mot de passe, nous gardons ton e-mail et ta progression, rien d’autre.</p>':''}<p class="cnote" role="alert"></p>
   <button class="cgo">${up?'Créer mon compte':lost?'Envoyer le lien':'Se connecter'}</button>
   <p class="calt">${up?'<button type="button" data-go="in">J’ai déjà un compte</button>':lost?'<button type="button" data-go="in">Retour</button>':'<button type="button" data-go="up">Créer un compte</button><button type="button" data-go="lost">Mot de passe oublié</button>'}</p></form>`;
+  if(G&&!lost)google().catch(()=>0);
   const e=D.querySelector('[name=email]');e.value=keep;(keep&&!lost?D.querySelector('[name=pw]'):e).focus();
 }
 function panel(sure){
@@ -96,6 +108,7 @@ D.addEventListener('click',async e=>{
   const g=e.target.closest('[data-go]'),a=e.target.closest('[data-do]')?.dataset.do;
   if(g){const k=D.querySelector('[name=email]').value;mode=g.dataset.go;return form(k)}
   if(a==='del')panel('del');else if(a==='back')panel();else if(a==='out2'){leave();D.close()}
+  else if(a==='google'){note('');busy(true);try{await withGoogle();D.close()}catch(x){busy(false);if(!/popup-closed|cancelled-popup/.test(x.code))note(say(x))}}
   else if(a==='out'){busy(true);clearTimeout(timer);if(running)await running;if(await sync()){leave();D.close()}else if(U)panel('out');else D.close()}
   else if(a==='del2'){busy(true);const u=U;
     try{const t=await token();await post('lookup',{idToken:t});await call(DOC(u.uid),{method:'DELETE',headers:{Authorization:'Bearer '+t}});await post('delete',{idToken:t});leave();D.close()}

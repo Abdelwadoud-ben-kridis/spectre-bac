@@ -28,8 +28,8 @@ function build(T,R){
     x.t=time(x.pts,9);x.find=flat([x.name,x.y,ses(x),CH[x.ch][2],MAT[CH[x.ch][1]],'bac'].join(' '));return BY[id]=x});
   // la réorientation : mêmes chapitres, ses propres fichiers, chargés seulement quand on ouvre un exercice
   if(R)Object.entries(R.ex).forEach(([id,e])=>{
-    const x={id,k:'reo',y:e[0],s:2,uni:e[1],gr:e[2].replace('gr. ','gr.\u00a0'),pts:e[3],st:e[4],pe:e[5],bk:e[7],name:e[8].replace(/ ([:;?!\/])/g,'\u00a0$1'),ch:e[9],tag:e[10],hp:e[10]==='Hors programme',num:e[11],au:e[12],qs:e[13],p:Math.min(99,Math.max(1,Math.round(e[14])))};
-    x.t=time(x.pts,6);x.find=flat([x.name,x.y,ses(x),x.tag,CH[x.ch][2],MAT[CH[x.ch][1]],'reorientation',id].join(' '));EX.push(BY[id]=x)});
+    const x={id,k:'reo',y:e[0],s:2,uni:e[1],gr:e[2].replace('gr. ','gr.\u00a0'),pts:e[3],st:e[4],pe:e[5],bk:e[7],name:e[8].replace(/ ([:;?!\/])/g,'\u00a0$1'),ch:e[9],tag:e[10],hp:e[10]==='Hors programme',num:e[11],au:e[12],qs:e[13],p:Math.min(99,Math.max(1,Math.round(e[14]))),te:e[15]};
+    x.t=x.pts?time(x.pts,6):x.te?time(String(x.te),1):'';x.find=flat([x.name,x.y,ses(x),x.tag,CH[x.ch][2],MAT[CH[x.ch][1]],'reorientation',id].join(' '));EX.push(BY[id]=x)});
 }
 
 /* ---------- texte officiel ---------- */
@@ -101,7 +101,7 @@ async function show(id){
   document.title=`${x.name}, ${x.y}`;$('home').hidden=true;$('app').hidden=false;B.classList.remove('menu');toggle(false);
   $('mat').textContent=MAT[ch[1]];$('chap').textContent=$('chap2').textContent=ch[2];$('title').textContent=x.name;
   const reo=x.k==='reo';
-  $('facts').innerHTML=(reo?[`<b class="reo">Réo</b> ${x.uni} ${x.y}${x.gr?', '+x.gr:''}${x.au?', session d’'+x.au:''}`,x.pts&&x.pts+(x.pts==='1'?' point':' points'),x.t&&`<span title="Le temps à l’examen : 2 h pour 20 points, soit 6 min par point">Environ ${x.t}</span>`,`<span title="Estimation : plus difficile que ${x.p} % des exercices du bac de la même matière">Difficulté estimée ${x.p} %</span>`,`<span title="Partie du programme">${x.tag}</span>`,`Livre réo ${x.num}, page ${x.pe}`]
+  $('facts').innerHTML=(reo?[`<b class="reo">Réo</b> ${x.uni} ${x.y}${x.gr?', '+x.gr:''}${x.au?', session d’'+x.au:''}`,x.pts&&x.pts+(x.pts==='1'?' point':' points'),x.t&&(x.pts?`<span title="Le temps à l’examen : 2 h pour 20 points, soit 6 min par point">Environ ${x.t}</span>`:`<span title="Le sujet ne donne pas les points : temps estimé d’après la longueur de l’exercice, pour un sujet de 2 h">Environ ${x.t}, estimé</span>`),`<span title="Estimation : plus difficile que ${x.p} % des exercices du bac de la même matière">Difficulté estimée ${x.p} %</span>`,`<span title="Partie du programme">${x.tag}</span>`,`Livre réo ${x.num}, page ${x.pe}`]
     :[`${ses(x)} ${x.y}`,x.pts+' points',`<span title="Le temps à l’examen : 3 h pour 20 points, soit 9 min par point">Environ ${x.t}</span>`,`<span title="Estimation : plus difficile que ${x.p} % des exercices de la même matière">Difficulté ${x.p} %</span>`,`${T.books[x.bk][0]}, page ${x.pe}`]).filter(Boolean).map(t=>`<li>${t}</li>`).join('');
   $('src').textContent=reo?SRCR[x.st]:SRC[x.st]||'';
   $('credit').hidden=!reo;$('credit').textContent=reo?`Source : ${x.uni}, sujet de réorientation ${x.y}. Document via tariqi.tn.`:'';
